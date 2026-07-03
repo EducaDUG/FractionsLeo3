@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leo's Pizza Kitchen — Part 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream: #FFF8EC; --board: #F3E3C8; --crust: #D98E4A; --crust-dark: #B96E2F;
+    --topping: #F2846B; --cheese: #F6C453; --sage: #7FB685; --sage-dark: #5B9A62;
+    --plum: #4A3728; --plum-soft: #7A6350; --card: #FFFFFF; --shadow: 0 8px 24px rgba(74,55,40,0.10);
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; background: var(--cream); font-family:'Nunito', sans-serif; color: var(--plum);
+    min-height:100vh; display:flex; justify-content:center; padding: 24px 16px 60px; }
+  .app{ width:100%; max-width:640px; }
+  h1{ font-family:'Fredoka', sans-serif; font-size: 1.7rem; text-align:center; color: var(--crust-dark); margin: 0 0 4px; }
+  .subtitle{ text-align:center; color: var(--plum-soft); font-weight:700; margin: 0 0 20px; font-size: 0.95rem; }
+  .progress{ display:flex; justify-content:center; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+  .dot{ width:26px; height:26px; border-radius:50%; background: var(--board); border: 2px solid var(--crust);
+    display:flex; align-items:center; justify-content:center; font-size:13px;
+    transition: background 0.4s ease, transform 0.3s ease; }
+  .dot.done{ background: var(--sage); border-color: var(--sage-dark); color:white; }
+  .dot.current{ transform: scale(1.25); background: var(--cheese); border-color: var(--crust-dark); }
+  .mascot-row{ display:flex; align-items:flex-start; gap:14px; margin-bottom: 18px; }
+  .mascot{ flex-shrink:0; width:72px; height:72px; }
+  .bubble{ background: var(--card); border-radius: 18px; padding: 14px 16px; box-shadow: var(--shadow);
+    flex:1; font-weight:700; font-size: 1.05rem; line-height:1.4; }
+  .bubble .listen-btn{ margin-top:8px; background: var(--sage); color:white; border:none; border-radius:20px;
+    padding:6px 14px; font-weight:800; font-size:0.85rem; cursor:pointer; font-family:'Nunito',sans-serif; }
+  .bubble .listen-btn:active{ background: var(--sage-dark); }
+  .stage{ background: var(--board); border-radius: 24px; padding: 24px 16px 20px; box-shadow: var(--shadow);
+    display:flex; flex-direction:column; align-items:center; gap:16px; }
+  .equation-row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:center; }
+  .pizza-block{ text-align:center; }
+  .pizza-label{ font-family:'Fredoka', sans-serif; margin-top:6px; font-size:0.9rem; color: var(--plum-soft); }
+  .op-symbol{ font-family:'Fredoka', sans-serif; font-size:2rem; color: var(--crust-dark); }
+  svg.pizza{ opacity:0; transform: scale(0.94); animation: settle 0.6s ease forwards; }
+  svg.pizza.small{ width:110px; height:110px; }
+  svg.pizza.large{ width:190px; height:190px; }
+  @keyframes settle{ to{ opacity:1; transform: scale(1); } }
+  .wedge{ stroke: var(--crust); stroke-width: 3; fill: var(--cream); cursor:pointer; transition: fill 0.35s ease; }
+  .wedge.filled{ fill: var(--topping); }
+  .wedge.locked{ cursor:default; }
+  .crust-ring{ fill:none; stroke: var(--crust-dark); stroke-width:5; }
+  .feedback-shake{ animation: shake 0.35s ease; }
+  @keyframes shake{ 0%,100%{ transform: rotate(0deg); } 30%{ transform: rotate(-2.5deg); } 60%{ transform: rotate(2.5deg); } }
+  .feedback-glow{ animation: glow 0.5s ease; }
+  @keyframes glow{ 0%{ filter: drop-shadow(0 0 0px var(--sage)); } 50%{ filter: drop-shadow(0 0 10px var(--sage)); } 100%{ filter: drop-shadow(0 0 0px var(--sage)); } }
+  .controls{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  button.action{ font-family:'Fredoka', sans-serif; font-size: 1.05rem; padding: 12px 22px; border-radius: 16px;
+    border: none; background: var(--crust); color: white; cursor:pointer; box-shadow: 0 4px 0 var(--crust-dark);
+    transition: transform 0.15s ease; min-height:52px; }
+  button.action:active{ transform: translateY(3px); box-shadow: 0 1px 0 var(--crust-dark); }
+  button.action.secondary{ background: var(--sage); box-shadow: 0 4px 0 var(--sage-dark); }
+  .message{ min-height: 22px; font-weight:800; color: var(--sage-dark); text-align:center; font-size:1rem; }
+  .message.try{ color: var(--topping); }
+  .jar-row{ display:flex; align-items:center; justify-content:center; gap:10px; margin-top: 22px; }
+  .jar-row span{ font-family:'Fredoka', sans-serif; font-size:1rem; }
+  .star{ font-size:1.3rem; transition: transform 0.4s ease, opacity 0.4s ease; }
+  .star.pop{ animation: pop 0.5s ease; }
+  @keyframes pop{ 0%{ transform: scale(0.3); opacity:0; } 70%{ transform: scale(1.15); opacity:1; } 100%{ transform: scale(1); } }
+  .overlay{ position:fixed; inset:0; background: rgba(74,55,40,0.35); display:flex; align-items:center; justify-content:center; padding: 20px; z-index:10; }
+  .overlay-card{ background: var(--card); border-radius: 24px; padding: 32px 24px; text-align:center; max-width: 380px; box-shadow: var(--shadow); }
+  .overlay-card h2{ font-family:'Fredoka', sans-serif; color: var(--crust-dark); margin-top:0; }
+  .hidden{ display:none; }
+  @media (max-width: 420px){ svg.pizza.large{ width:150px; height:150px; } svg.pizza.small{ width:85px; height:85px; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>🍕 Leo's Pizza Kitchen — Part 3</h1>
+  <p class="subtitle">Adding fractions with the same denominator</p>
+  <div class="progress" id="progress"></div>
+  <div class="mascot-row">
+    <div class="mascot">
+      <svg viewBox="0 0 100 100" width="72" height="72">
+        <circle cx="50" cy="55" r="38" fill="#D98E4A"/>
+        <circle cx="30" cy="25" r="14" fill="#D98E4A"/>
+        <circle cx="70" cy="25" r="14" fill="#D98E4A"/>
+        <circle cx="30" cy="25" r="7" fill="#F2C29B"/>
+        <circle cx="70" cy="25" r="7" fill="#F2C29B"/>
+        <circle cx="38" cy="50" r="5" fill="#4A3728"/>
+        <circle cx="62" cy="50" r="5" fill="#4A3728"/>
+        <ellipse cx="50" cy="65" rx="10" ry="6" fill="#F2C29B"/>
+        <path d="M42 68 Q50 74 58 68" stroke="#4A3728" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="50" cy="30" rx="16" ry="10" fill="#FFF8EC"/>
+      </svg>
+    </div>
+    <div class="bubble">
+      <div id="instructionText">Loading...</div>
+      <button class="listen-btn" onclick="speakInstruction()">🔊 Listen</button>
+    </div>
+  </div>
+  <div class="stage" id="stage"></div>
+  <div class="jar-row" id="jarRow"></div>
+</div>
+
+<div class="overlay hidden" id="overlay">
+  <div class="overlay-card">
+    <h2>You can add fractions, Leo! 🎉</h2>
+    <p>When the pieces are the same size, you just add how many are colored. The total number of pieces stays the same.</p>
+    <div style="font-size:2rem; margin:12px 0;" id="finalStars"></div>
+    <button class="action" onclick="restart()">Play Again</button>
+  </div>
+</div>
+
+<script>
+// Pedagogical structure: I do (demo, no interaction) -> We do / You do (5 practice rounds,
+// addend pizzas shown as scaffolding). Denominator stays visible throughout to counter the
+// common error of adding denominators. Final round produces a whole (1/2 + 1/2 = 2/2).
+const LEVELS = [
+  { id:'demo1', type:'demo', denom:4, a:1, b:2,
+    instruction:"Watch closely: 1 quarter plus 2 quarters. Count the pieces, then tap Next." },
+  { id:'add-3', type:'add', denom:3, a:1, b:1,
+    instruction:"1 third + 1 third = ? thirds. Tap the third pizza to show your answer." },
+  { id:'add-4', type:'add', denom:4, a:1, b:1,
+    instruction:"1 quarter + 1 quarter = ? quarters. Tap the third pizza to show your answer." },
+  { id:'add-6', type:'add', denom:6, a:2, b:3,
+    instruction:"2 sixths + 3 sixths = ? sixths. Tap the third pizza to show your answer." },
+  { id:'add-8', type:'add', denom:8, a:3, b:4,
+    instruction:"3 eighths + 4 eighths = ? eighths. Tap the third pizza to show your answer." },
+  { id:'add-whole', type:'add', denom:2, a:1, b:1, wholeNote:true,
+    instruction:"1 half + 1 half = ? halves. Tap the third pizza to show your answer." }
+];
+
+let levelIndex = 0;
+let stars = 0;
+
+function polar(cx,cy,r,angleDeg){ const rad=(angleDeg-90)*Math.PI/180; return {x:cx+r*Math.cos(rad), y:cy+r*Math.sin(rad)}; }
+function wedgePath(cx,cy,r,startA,endA){
+  const p1=polar(cx,cy,r,endA), p2=polar(cx,cy,r,startA);
+  const large = (endA-startA) > 180 ? 1 : 0;
+  return `M ${cx} ${cy} L ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${r} ${r} 0 ${large} 0 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} Z`;
+}
+function makePizzaSVG(n, filledCount, interactive, idPrefix, sizeClass){
+  const cx=110, cy=110, r=100;
+  const angle = 360/n;
+  let wedges='';
+  for(let i=0;i<n;i++){
+    const start=i*angle, end=(i+1)*angle;
+    const filled = i<filledCount ? 'filled':'';
+    const lock = interactive ? '' : 'locked';
+    wedges += `<path class="wedge ${filled} ${lock}" data-i="${i}" d="${wedgePath(cx,cy,r,start,end)}"></path>`;
+  }
+  return `<svg class="pizza ${sizeClass}" id="${idPrefix}" viewBox="0 0 220 220">${wedges}<circle class="crust-ring" cx="${cx}" cy="${cy}" r="${r}"></circle></svg>`;
+}
+
+function renderProgress(){
+  document.getElementById('progress').innerHTML = LEVELS.map((lv,i)=>{
+    let cls='dot'; if(i<levelIndex) cls+=' done'; if(i===levelIndex) cls+=' current';
+    return `<div class="${cls}">${i<levelIndex?'✓':i+1}</div>`;
+  }).join('');
+}
+function renderJar(){
+  let starsHtml='';
+  for(let i=0;i<LEVELS.length;i++) starsHtml += `<span class="star" id="star-${i}">${i<stars?'⭐':'☆'}</span>`;
+  document.getElementById('jarRow').innerHTML = `<span>Stars:</span> ${starsHtml}`;
+}
+
+function renderStage(){
+  const level = LEVELS[levelIndex];
+  document.getElementById('instructionText').textContent = level.instruction;
+  const stage = document.getElementById('stage');
+
+  if(level.type === 'demo'){
+    stage.innerHTML = `
+      <div class="equation-row">
+        <div class="pizza-block"><div id="pA"></div><div class="pizza-label">${level.a}/${level.denom}</div></div>
+        <div class="op-symbol">+</div>
+        <div class="pizza-block"><div id="pB"></div><div class="pizza-label">${level.b}/${level.denom}</div></div>
+        <div class="op-symbol">=</div>
+        <div class="pizza-block"><div id="pC"></div><div class="pizza-label">${level.a+level.b}/${level.denom}</div></div>
+      </div>
+      <div class="message" id="msg">The pizza is still cut into ${level.denom} pieces. Only the colored pieces changed: ${level.a} + ${level.b} = ${level.a+level.b}.</div>
+      <div class="controls"><button class="action" id="nextBtn">Next</button></div>`;
+    document.getElementById('pA').innerHTML = makePizzaSVG(level.denom, level.a, false, 'pA-svg', 'small');
+    document.getElementById('pB').innerHTML = makePizzaSVG(level.denom, level.b, false, 'pB-svg', 'small');
+    document.getElementById('pC').innerHTML = makePizzaSVG(level.denom, level.a+level.b, false, 'pC-svg', 'small');
+    document.getElementById('nextBtn').onclick = nextLevel;
+  }
+
+  else if(level.type === 'add'){
+    stage.innerHTML = `
+      <div class="equation-row">
+        <div class="pizza-block"><div id="pA"></div><div class="pizza-label">${level.a}/${level.denom}</div></div>
+        <div class="op-symbol">+</div>
+        <div class="pizza-block"><div id="pB"></div><div class="pizza-label">${level.b}/${level.denom}</div></div>
+        <div class="op-symbol">=</div>
+        <div class="pizza-block"><div id="pC"></div><div class="pizza-label">?/${level.denom}</div></div>
+      </div>
+      <div class="message" id="msg"></div>
+      <div class="controls"><button class="action" id="checkBtn">Check</button></div>`;
+    document.getElementById('pA').innerHTML = makePizzaSVG(level.denom, level.a, false, 'pA-svg', 'small');
+    document.getElementById('pB').innerHTML = makePizzaSVG(level.denom, level.b, false, 'pB-svg', 'small');
+    document.getElementById('pC').innerHTML = makePizzaSVG(level.denom, 0, true, 'pC-svg', 'large');
+    document.getElementById('pC-svg').querySelectorAll('.wedge').forEach(w=>{
+      w.addEventListener('click', ()=> w.classList.toggle('filled'));
+    });
+    document.getElementById('checkBtn').onclick = ()=>checkAdd(level);
+  }
+
+  renderProgress();
+  renderJar();
+}
+
+function checkAdd(level){
+  const svg = document.getElementById('pC-svg');
+  const filled = svg.querySelectorAll('.wedge.filled').length;
+  const sum = level.a + level.b;
+  const msg = document.getElementById('msg');
+  if(filled === sum){
+    svg.classList.add('feedback-glow');
+    msg.className='message';
+    msg.textContent = `Yes! ${level.a}/${level.denom} + ${level.b}/${level.denom} = ${sum}/${level.denom}.` +
+      (level.wholeNote ? ` And ${sum}/${level.denom} is a whole pizza!` : '') + ' ⭐';
+    awardStar();
+    setTimeout(nextLevel, 1500);
+  } else {
+    svg.classList.remove('feedback-shake'); void svg.offsetWidth; svg.classList.add('feedback-shake');
+    msg.className='message try';
+    msg.textContent = filled < sum ? "Count the colored pieces on both pizzas above, then tap more." : "That's too many — tap a piece again to uncolor it.";
+  }
+}
+
+function awardStar(){
+  stars++;
+  renderJar();
+  const starEl = document.getElementById(`star-${levelIndex}`);
+  if(starEl) starEl.classList.add('pop');
+}
+
+function nextLevel(){
+  levelIndex++;
+  if(levelIndex >= LEVELS.length){ showFinish(); return; }
+  renderStage();
+}
+
+function showFinish(){
+  document.getElementById('overlay').classList.remove('hidden');
+  document.getElementById('finalStars').textContent = '⭐'.repeat(stars);
+}
+
+function restart(){
+  levelIndex = 0; stars = 0;
+  document.getElementById('overlay').classList.add('hidden');
+  renderStage();
+}
+
+function speakInstruction(){
+  if(!window.speechSynthesis) return;
+  const utter = new SpeechSynthesisUtterance(document.getElementById('instructionText').textContent);
+  utter.rate = 0.9;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(utter);
+}
+
+renderStage();
+</script>
+</body>
+</html>
